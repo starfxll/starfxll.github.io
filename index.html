@@ -4,6 +4,8 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>starfxll的GitHub个人主页</title>
+    <!-- 引入GitHub官方的Markdown样式，渲染效果和GitHub原生预览完全一致 -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/github-markdown-css@5.6.1/github-markdown.min.css">
     <style>
         * {
             margin: 0;
@@ -15,15 +17,14 @@
             background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
             min-height: 100vh;
             display: flex;
-            align-items: center;
-            justify-content: center;
+            align-items: center: center;
             padding: 20px;
         }
         .container {
             background: #fff;
             border-radius: 20px;
             padding: 60px 40px;
-            max-width: 600px;
+            max-width: 800px;
             width: 100%;
             box-shadow: 0 20px 60px rgba(0,0,0,0.3);
             text-align: center;
@@ -76,6 +77,17 @@
             color: #999;
             font-size: 14px;
         }
+        /* Markdown内容容器样式，适配GitHub原生渲染效果 */
+        #content {
+            text-align: left;
+            margin-top: 40px;
+            padding: 30px;
+            background: #fff;
+            border-radius: 12px;
+        }
+        .markdown-body {
+            max-width: 100%;
+        }
     </style>
 </head>
 <body>
@@ -89,28 +101,41 @@
             <a href="/你的第一个仓库名/" class="nav-item">📁 项目1 - 自定义名称</a>
             <!-- 替换成你第二个普通仓库的名称 -->
             <a href="/你的第二个仓库名/" class="nav-item">📁 项目2 - 自定义名称</a>
-            <a href="https://starfxll.github.io/" target="_blank" class="nav-item">🐙 访问我的GitHub主页</a>
+            <a href="https://github.com/starfxll" target="_blank" class="nav-item">🐙 访问我的GitHub主页</a>
         </div>
+
+        <!-- Markdown内容容器，放在JS代码之前，确保DOM先加载完成 -->
+        <div id="content" class="markdown-body"></div>
 
         <div class="footer">
             Powered by GitHub Pages ✨
         </div>
     </div>
-    <!-- 引入开源的marked.js渲染库，CDN直接加载不用本地存文件 -->
-<script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
-<script>
-// 从URL参数里拿到要加载的md文件路径
-const urlParams = new URLSearchParams(window.location.search);
-const mdFile = urlParams.get('file') || 'index.md';
-// 用fetch加载md文件内容，渲染到页面里
-fetch(mdFile)
-  .then(res => res.text())
-  .then(text => {
-    document.getElementById('content').innerHTML = marked.parse(text);
-  })
-</script>
-<!-- 页面里留一个内容容器 -->
-<div id="content"></div>
 
+    <!-- 引入开源的marked.js渲染库，CDN直接加载不用本地存文件 -->
+    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+    <script>
+        // 从URL参数里拿到要加载的md文件路径，默认加载README.md
+        const urlParams = new URLSearchParams(window.location.search);
+        const mdFile = urlParams.get('file') || 'README.md';
+        const contentDom = document.getElementById('content');
+
+        // 强制禁用缓存，拉取最新的md文件内容
+        fetch(mdFile, { cache: 'no-store' })
+          .then(res => {
+            if (!res.ok) {
+                throw new Error(`文件加载失败，状态码：${res.status}`);
+            }
+            return res.text();
+          })
+          .then(text => {
+            // 渲染Markdown内容到页面容器里
+            contentDom.innerHTML = marked.parse(text);
+          })
+          .catch(err => {
+            // 加载失败时显示友好提示，方便排查问题
+            contentDom.innerHTML = `<p style="color: #dc2626; text-align: center;">❌ 加载失败：${err.message}<br>请确认md文件和index.html在仓库根目录下，路径填写正确</p>`;
+          })
+    </script>
 </body>
 </html>
