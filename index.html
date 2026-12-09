@@ -96,5 +96,21 @@
             Powered by GitHub Pages ✨
         </div>
     </div>
+    <!-- 引入开源的marked.js渲染库，CDN直接加载不用本地存文件 -->
+<script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+<script>
+// 从URL参数里拿到要加载的md文件路径
+const urlParams = new URLSearchParams(window.location.search);
+const mdFile = urlParams.get('file') || 'index.md';
+// 用fetch加载md文件内容，渲染到页面里
+fetch(mdFile)
+  .then(res => res.text())
+  .then(text => {
+    document.getElementById('content').innerHTML = marked.parse(text);
+  })
+</script>
+<!-- 页面里留一个内容容器 -->
+<div id="content"></div>
+
 </body>
 </html>
