@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>starfxll的GitHub个人主页</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+        }
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+        .container {
+            background: #fff;
+            border-radius: 20px;
+            padding: 60px 40px;
+            max-width: 600px;
+            width: 100%;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            text-align: center;
+        }
+        .avatar {
+            width: 120px;
+            height: 120px;
+            border-radius: 50%;
+            margin: 0 auto 20px;
+            background: #f0f0f0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 48px;
+            color: #667eea;
+        }
+        h1 {
+            color: #333;
+            margin-bottom: 10px;
+            font-size: 28px;
+        }
+        .desc {
+            color: #666;
+            margin-bottom: 40px;
+            font-size: 16px;
+        }
+        .nav-list {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+        .nav-item {
+            padding: 18px 24px;
+            background: #f8f9fa;
+            border-radius: 12px;
+            text-decoration: none;
+            color: #333;
+            font-size: 18px;
+            font-weight: 500;
+            transition: all 0.3s ease;
+        }
+        .nav-item:hover {
+            background: #667eea;
+            color: #fff;
+            transform: translateY(-3px);
+            box-shadow: 0 8px 20px rgba(102, 126, 234, 0.4);
+        }
+        .footer {
+            margin-top: 40px;
+            color: #999;
+            font-size: 14px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="avatar">👨‍💻</div>
+        <h1>starfxll</h1>
+        <p class="desc">这里是我的GitHub个人站点总入口，点击下方链接访问我的项目页面</p>
+        
+        <div class="nav-list">
+            <!-- 替换成你第一个普通仓库的名称 -->
+            <a href="/你的第一个仓库名/" class="nav-item">📁 项目1 - 自定义名称</a>
+            <!-- 替换成你第二个普通仓库的名称 -->
+            <a href="/你的第二个仓库名/" class="nav-item">📁 项目2 - 自定义名称</a>
+            <a href="https://github.com/starfxll" target="_blank" class="nav-item">🐙 访问我的GitHub主页</a>
+        </div>
+
+        <div class="footer">
+            Powered by GitHub Pages ✨
+        </div>
+    </div>
+</body>
+</html>
