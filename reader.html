@@ -1,143 +1,287 @@
 <!DOCTYPE html>
 <html lang="zh-CN">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>笔记阅读页 - starfxll</title>
-    <!-- GitHub官方原生Markdown样式，渲染效果和GitHub预览完全一致 -->
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/github-markdown-css@5.6.1/github-markdown.min.css">
-    <style>
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-        }
-        body {
-            background: #f6f8fa;
-            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-            padding: 16px;
-            padding-top: 70px; /* 给顶部悬浮按钮预留手机端安全距离 */
-        }
-        /* 适配手机小屏的悬浮按钮布局 */
-        .top-bar {
-            position: fixed;
-            top: 0;
-            left: 0;
-            right: 0;
-            height: 60px;
-            background: rgba(255,255,255,0.95);
-            backdrop-filter: blur(10px);
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            padding: 0 16px;
-            box-shadow: 0 2px 12px rgba(0,0,0,0.08);
-            z-index: 999;
-        }
-        .back-home {
-            padding: 8px 14px;
-            background: #667eea;
-            color: #fff;
-            border-radius: 8px;
-            text-decoration: none;
-            font-size: 14px;
-            font-weight: 500;
-            transition: all 0.3s ease;
-        }
-        .back-home:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 6px 16px rgba(102, 126, 234, 0.4);
-        }
-        #edit-btn {
-            padding: 8px 14px;
-            background: #111827;
-            color: #fff;
-            border-radius: 8px;
-            text-decoration: none;
-            font-size: 14px;
-            font-weight: 500;
-            transition: all 0.3s ease;
-        }
-        /* 沉浸式笔记内容容器，完全适配手机屏幕宽度 */
-        .markdown-body {
-            max-width: 100%;
-            margin: 0 auto;
-            padding: 24px 16px;
-            background: #fff;
-            border-radius: 16px;
-            box-shadow: 0 4px 20px rgba(0,0,0,0.08);
-            min-height: 80vh;
-            font-size: 16px;
-            line-height: 1.7;
-        }
-        /* 加载失败提示样式 */
-        .error-tip {
-            text-align: center;
-            color: #dc2626;
-            padding: 60px 20px;
-            font-size: 16px;
-        }
-        /* 适配手机端代码块横向滚动 */
-        .markdown-body pre {
-            overflow-x: auto;
-            -webkit-overflow-scrolling: touch;
-        }
-    </style>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Markdown 笔记阅读器</title>
+  <!-- 引入 marked.js 解析 Markdown -->
+  <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+  <style>
+    /* 全局变量定义，自动跟随系统深浅主题 */
+    :root {
+      --bg-primary: #ffffff;
+      --bg-secondary: #f8f9fa;
+      --bg-card: #ffffff;
+      --text-primary: #1f2937;
+      --text-secondary: #4b5563;
+      --text-muted: #6b7280;
+      --border-color: #e5e7eb;
+      --accent-color: #667eea;
+      --accent-hover: #5a67d8;
+      --code-bg: #f3f4f6;
+      --code-text: #dc2626;
+      --pre-bg: #1f2937;
+      --pre-text: #f9fafb;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg-primary: #111827;
+        --bg-secondary: #1f2937;
+        --bg-card: #1f2937;
+        --text-primary: #f9fafb;
+        --text-secondary: #e5e7eb;
+        --text-muted: #9ca3af;
+        --border-color: #374151;
+        --accent-color: #818cf8;
+        --accent-hover: #a5b4fc;
+        --code-bg: #374151;
+        --code-text: #fca5a5;
+        --pre-bg: #0f172a;
+        --pre-text: #f1f5f9;
+      }
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      background: var(--bg-primary);
+      color: var(--text-primary);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      line-height: 1.75;
+      min-height: 100vh;
+      padding: 20px;
+    }
+
+    .container {
+      max-width: 860px;
+      margin: 30px auto;
+      background: var(--bg-card);
+      border-radius: 20px;
+      padding: 36px 28px;
+      box-shadow: 0 10px 40px rgba(0,0,0,0.15);
+    }
+
+    .toolbar {
+      display: flex;
+      gap: 12px;
+      align-items: center;
+      margin-bottom: 30px;
+      padding-bottom: 20px;
+      border-bottom: 1px solid var(--border-color);
+      flex-wrap: wrap;
+    }
+
+    .toolbar a {
+      padding: 10px 16px;
+      background: var(--accent-color);
+      color: #fff;
+      border-radius: 10px;
+      text-decoration: none;
+      font-weight: 600;
+      transition: all 0.2s ease;
+    }
+
+    .toolbar a:hover {
+      background: var(--accent-hover);
+      transform: translateY(-1px);
+    }
+
+    /* 所有标题专门适配深色模式 */
+    .markdown-body h1 {
+      font-size: 2.2em;
+      font-weight: 800;
+      color: var(--text-primary);
+      margin: 1.2em 0 0.6em;
+      padding-bottom: 0.3em;
+      border-bottom: 2px solid var(--accent-color);
+    }
+
+    .markdown-body h2 {
+      font-size: 1.7em;
+      font-weight: 700;
+      color: var(--text-primary);
+      margin: 1em 0 0.5em;
+      padding-bottom: 0.2em;
+      border-bottom: 1px solid var(--border-color);
+    }
+
+    .markdown-body h3 {
+      font-size: 1.35em;
+      font-weight: 700;
+      color: var(--text-primary);
+      margin: 0.9em 0 0.4em;
+    }
+
+    .markdown-body h4, .markdown-body h5, .markdown-body h6 {
+      font-size: 1.15em;
+      font-weight: 600;
+      color: var(--text-secondary);
+      margin: 0.8em 0 0.3em;
+    }
+
+    .markdown-body p {
+      color: var(--text-secondary);
+      font-size: 16px;
+      margin-bottom: 1em;
+    }
+
+    .markdown-body a {
+      color: var(--accent-color);
+      text-decoration: none;
+      border-bottom: 1px dashed var(--accent-color);
+    }
+
+    .markdown-body a:hover {
+      border-bottom-style: solid;
+    }
+
+    .markdown-body ul, .markdown-body ol {
+      padding-left: 2em;
+      margin-bottom: 1em;
+      color: var(--text-secondary);
+    }
+
+    .markdown-body li {
+      margin: 0.4em 0;
+    }
+
+    .markdown-body blockquote {
+      padding: 12px 20px;
+      background: var(--bg-secondary);
+      border-left: 4px solid var(--accent-color);
+      color: var(--text-muted);
+      margin: 1em 0;
+      border-radius: 8px;
+    }
+
+    .markdown-body code {
+      padding: 2px 6px;
+      background: var(--code-bg);
+      color: var(--code-text);
+      border-radius: 6px;
+      font-family: "Consolas", "Monaco", monospace;
+      font-size: 0.9em;
+    }
+
+    .markdown-body pre {
+      padding: 18px 22px;
+      background: var(--pre-bg);
+      color: var(--pre-text);
+      border-radius: 12px;
+      overflow-x: auto;
+      margin: 1.2em 0;
+    }
+
+    .markdown-body pre code {
+      padding: 0;
+      background: transparent;
+      color: inherit;
+    }
+
+    .markdown-body table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 1.2em 0;
+    }
+
+    .markdown-body th, .markdown-body td {
+      padding: 10px 14px;
+      border: 1px solid var(--border-color);
+      color: var(--text-secondary);
+    }
+
+    .markdown-body th {
+      background: var(--bg-secondary);
+      font-weight: 700;
+    }
+
+    .markdown-body img {
+      max-width: 100%;
+      border-radius: 12px;
+      margin: 1em 0;
+    }
+
+    .status {
+      text-align: center;
+      padding: 60px 20px;
+      color: var(--text-muted);
+    }
+
+    .error {
+      color: #ef4444;
+    }
+
+    @media (max-width: 600px) {
+      body {
+        padding: 12px;
+      }
+
+      .container {
+        padding: 24px 18px;
+      }
+
+      .markdown-body h1 {
+        font-size: 1.8em;
+      }
+
+      .markdown-body h2 {
+        font-size: 1.4em;
+      }
+    }
+  </style>
 </head>
 <body>
-    <!-- 适配手机端的顶部导航栏，避免按钮溢出屏幕 -->
-    <div class="top-bar">
-        <a href="/" class="back-home">🏠 返回主页</a>
-        <a id="edit-btn" href="#" target="_blank">✏️ 编辑</a>
+  <main class="container">
+    <div class="toolbar">
+      <a href="/md-list.html">📚 返回笔记列表</a>
+      <a id="edit-btn" target="_blank">✏️ 在 GitHub 编辑</a>
     </div>
+    <div id="markdown-content" class="markdown-body">
+      <div class="status">正在加载 Markdown 文件...</div>
+    </div>
+  </main>
 
-    <!-- 笔记内容渲染容器 -->
-    <div id="md-content" class="markdown-body"></div>
+  <script>
+    const contentEl = document.getElementById("markdown-content");
+    const editBtn = document.getElementById("edit-btn");
+    const urlParams = new URLSearchParams(window.location.search);
+    const mdFilePath = urlParams.get("file");
 
-    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
-    <script>
-        const urlParams = new URLSearchParams(window.location.search);
-        const mdFilePath = urlParams.get('file');
-        const contentDom = document.getElementById('md-content');
-        const owner = 'starfxll';
-        const repo = 'starfxll.github.io';
-        const branch = 'main';
+    if (!mdFilePath) {
+      contentEl.innerHTML = `<div class="status error">❌ 请传入 file 参数指定要读取的 Markdown 文件</div>`;
+    } else {
+      // 自动生成 GitHub 编辑链接
+      editBtn.href = `https://github.com/starfxll/starfxll.github.io/edit/main/${mdFilePath}`;
 
-        // 自动补全站点根路径，彻底解决移动端相对路径解析异常
-        const siteRoot = window.location.origin + '/';
-        const fullMdPath = mdFilePath ? new URL(mdFilePath, siteRoot).href : null;
+      // 加载 Markdown 文件
+      async function loadMarkdown() {
+        try {
+          const fullMdUrl = new URL(mdFilePath, window.location.origin + "/").href;
+          const response = await fetch(fullMdUrl, { cache: "no-store" });
 
-        // 没有传入文件路径时，直接提示用户选择笔记
-        if (!fullMdPath) {
-            contentDom.innerHTML = `<div class="error-tip">请从主页选择要查看的笔记，传入正确的md文件路径参数</div>`;
-            document.getElementById('edit-btn').style.display = 'none';
-        } else {
-            // 禁用缓存，添加跨域兼容头，适配移动端浏览器安全策略
-            fetch(fullMdPath, { 
-                cache: 'no-store',
-                mode: 'cors',
-                headers: {
-                    'Accept': 'text/plain'
-                }
-            })
-              .then(res => {
-                  if (!res.ok) throw new Error(`文件加载失败，状态码：${res.status}`);
-                  return res.text();
-              })
-              .then(text => {
-                  contentDom.innerHTML = marked.parse(text);
-                  // 自动设置页面标题为笔记的一级标题
-                  const firstTitle = contentDom.querySelector('h1');
-                  if (firstTitle) document.title = `${firstTitle.innerText} - starfxll的笔记`;
-                  // 自动生成编辑页完整链接
-                  document.getElementById('edit-btn').href =
-                    `https://github.com/${owner}/${repo}/edit/${branch}/${mdFilePath}`;
-              })
-              .catch(err => {
-                  contentDom.innerHTML = `<div class="error-tip">❌ 笔记加载失败：${err.message}<br>请确认md文件和reader.html在同一个仓库根目录下，路径填写正确</div>`;
-                  document.getElementById('edit-btn').style.display = 'none';
-              })
+          if (!response.ok) {
+            throw new Error(`文件加载失败，状态码：${response.status}`);
+          }
+
+          const markdownText = await response.text();
+          contentEl.innerHTML = marked.parse(markdownText);
+        } catch (error) {
+          contentEl.innerHTML = `
+            <div class="status error">
+              ❌ ${error.message}<br><br>
+              请确认文件路径正确，且文件已经提交到 GitHub 仓库。
+            </div>
+          `;
         }
-    </script>
+      }
+
+      loadMarkdown();
+    }
+  </script>
 </body>
 </html>
