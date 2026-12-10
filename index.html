@@ -16,8 +16,10 @@
         body {
             background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
             min-height: 100vh;
+            /* 修正笔误，开启flex双居中 */
             display: flex;
-            align-items: center: center;
+            align-items: center;
+            justify-content: center;
             padding: 20px;
         }
         .container {
@@ -97,24 +99,17 @@
         <p class="desc">这里是我的GitHub个人站点总入口，点击下方链接访问我的项目页面</p>
         
         <div class="nav-list">
-            <!-- 替换成你第一个普通仓库的名称 -->
             <a href="https://github.com/starfxll" class="nav-item">📁 项目1 - starfxll概述</a>
-            <!-- 替换成你第二个普通仓库的名称 -->
             <a href="https://github.com/starfxll/starfxll.github.io" class="nav-item">📁 项目2 - starfxll仓库</a>
-            <!-- 替换成你第三个普通仓库的名称 -->
             <a href="https://starfxll.github.io/reader.html?file=README.md" class="nav-item">📁 项目3 - 读取MD文件</a>
             <a href="https://starfxll.github.io" target="_blank" class="nav-item">🐙 访问我的GitHub主页</a>
         </div>
 
-        <!-- Markdown内容容器，放在JS代码之前，确保DOM先加载完成 -->
         <div id="content" class="markdown-body"></div>
 
         <div class="footer">
             Powered by GitHub Pages ✨
         </div>
     </div>
-
-
-
 </body>
 </html>
