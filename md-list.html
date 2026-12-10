@@ -138,17 +138,99 @@
     // 配置：这里填写你的 GitHub Pages 仓库基础路径
     // 如果是 username.github.io/repo-name/，则填 '/repo-name/'
     // 如果是 username.github.io/，则填 '/'
-    const BASE_PATH = '/'; 
+   // const BASE_PATH = '/'; 
     
     // 模拟文件列表数据 (实际项目中通常通过 fetch API 获取目录结构或硬编码)
     // 注意：GitHub Pages 静态托管无法直接列出目录，通常需要手动维护这个列表或使用构建脚本生成
     // 这里为了演示，我们假设有一个固定的文件数组，或者你可以替换为 fetch 逻辑
-    const mockFiles = [
-      { path: 'notes/hello-world.md', title: 'Hello World', date: '2023-10-01' },
-      { path: 'notes/js-basics.md', title: 'JavaScript 基础', date: '2023-10-05' },
-      { path: 'docs/project-plan.md', title: '项目计划文档', date: '2023-11-12' }
-    ];
+   // const mockFiles = [
+  //    { path: 'notes/hello-world.md', title: 'Hello World', date: '2023-10-01' },
+  //    { path: 'notes/js-basics.md', title: 'JavaScript 基础', date: '2023-10-05' },
+  //    { path: 'docs/project-plan.md', title: '项目计划文档', date: '2023-11-12' }
+  //  ];
+   const fileList = document.getElementById("fileList");
+    const searchInput = document.getElementById("searchInput");
 
+    let allFiles = [];
+
+    function formatDate(isoString) {
+      if (!isoString) return "未知时间";
+
+      try {
+        return new Date(isoString).toLocaleString("zh-CN", {
+          year: "numeric",
+          month: "2-digit",
+          day: "2-digit",
+          hour: "2-digit",
+          minute: "2-digit"
+        });
+      } catch {
+        return "未知时间";
+      }
+    }
+
+    function renderFiles(files) {
+      if (!files.length) {
+        fileList.innerHTML = `<div class="status">没有找到匹配的 Markdown 文件。</div>`;
+        return;
+      }
+
+      fileList.innerHTML = files.map(file => {
+        const encodedPath = encodeURIComponent(file.path);
+
+        return `
+          <a class="file-card" href="/reader.html?file=${encodedPath}">
+            <div class="file-title">📄 ${file.title}</div>
+            <div class="file-meta">
+              ${file.path} · 更新时间：${formatDate(file.updatedAt)}
+            </div>
+          </a>
+        `;
+      }).join("");
+    }
+
+    async function loadIndex() {
+      try {
+        const response = await fetch("./md-index.json", {
+          cache: "no-store"
+        });
+
+        if (!response.ok) {
+          throw new Error(`状态码：${response.status}`);
+        }
+
+        const data = await response.json();
+        allFiles = Array.isArray(data.files) ? data.files : [];
+
+        if (!allFiles.length) {
+          fileList.innerHTML = `<div class="status">notes 文件夹里暂时没有 Markdown 文件。</div>`;
+          return;
+        }
+
+        renderFiles(allFiles);
+      } catch (error) {
+        fileList.innerHTML = `
+          <div class="status error">
+            ❌ md-index.json 加载失败：${error.message}<br>
+            请确认 GitHub Actions 已经成功运行，并生成了 md-index.json 文件。
+          </div>
+        `;
+      }
+    }
+
+    searchInput.addEventListener("input", () => {
+      const keyword = searchInput.value.trim().toLowerCase();
+
+      const filtered = allFiles.filter(file => {
+        const title = (file.title || "").toLowerCase();
+        const path = (file.path || "").toLowerCase();
+        return title.includes(keyword) || path.includes(keyword);
+      });
+
+      renderFiles(filtered);
+    });
+
+    loadIndex();
     // 主题切换逻辑
     const themeToggle = document.getElementById('themeToggle');
     const htmlEl = document.documentElement;
