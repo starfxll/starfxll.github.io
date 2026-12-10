@@ -2,7 +2,7 @@
 <html lang="zh-CN">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
   <title>Markdown 笔记列表</title>
   <style>
     * {
@@ -179,36 +179,6 @@
       font-size: 13px;
     }
 
-    /* 回到顶部悬浮按钮 */
-    #backToTop {
-      position: fixed;
-      bottom: 32px;
-      right: 24px;
-      width: 52px;
-      height: 52px;
-      border-radius: 50%;
-      background: #667eea;
-      color: #fff;
-      border: none;
-      font-size: 20px;
-      cursor: pointer;
-      box-shadow: 0 6px 20px rgba(102,126,234,0.35);
-      z-index: 999;
-      opacity: 0;
-      visibility: hidden;
-      transition: all 0.3s ease;
-    }
-
-    #backToTop.show {
-      opacity: 1;
-      visibility: visible;
-    }
-
-    #backToTop:hover {
-      transform: translateY(-3px);
-      box-shadow: 0 8px 24px rgba(102,126,234,0.45);
-    }
-
     @media (max-width: 600px) {
       body {
         padding: 12px;
@@ -234,13 +204,6 @@
       .page-btn {
         min-width: 36px;
         height: 36px;
-      }
-
-      #backToTop {
-        width: 46px;
-        height: 46px;
-        bottom: 20px;
-        right: 16px;
       }
     }
   </style>
@@ -275,37 +238,17 @@
     <div id="pagination" class="pagination"></div>
   </main>
 
-  <!-- 一键回到顶部按钮 -->
-  <button id="backToTop" title="回到顶部">⬆️</button>
-
   <script>
     const fileList = document.getElementById("fileList");
     const metaText = document.getElementById("metaText");
     const searchInput = document.getElementById("searchInput");
     const pageSizeSelect = document.getElementById("pageSizeSelect");
     const pagination = document.getElementById("pagination");
-    const backToTopBtn = document.getElementById("backToTop");
 
     let allFiles = [];
     let filteredFiles = [];
     let currentPage = 1;
     let pageSize = Number(pageSizeSelect.value);
-
-    // 回到顶部逻辑
-    window.addEventListener("scroll", () => {
-      if (window.scrollY > 300) {
-        backToTopBtn.classList.add("show");
-      } else {
-        backToTopBtn.classList.remove("show");
-      }
-    });
-
-    backToTopBtn.addEventListener("click", () => {
-      window.scrollTo({
-        top: 0,
-        behavior: "smooth"
-      });
-    });
 
     function formatDate(isoString) {
       if (!isoString) return "未知时间";
