@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Markdown 笔记列表</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+
+    body {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      min-height: 100vh;
+      padding: 20px;
+    }
+
+    .container {
+      max-width: 850px;
+      margin: 40px auto;
+      background: #fff;
+      border-radius: 20px;
+      padding: 36px 28px;
+      box-shadow: 0 20px 60px rgba(0,0,0,0.25);
+    }
+
+    .top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 28px;
+      flex-wrap: wrap;
+    }
+
+    .back {
+      color: #667eea;
+      text-decoration: none;
+      font-weight: 600;
+    }
+
+    h1 {
+      width: 100%;
+      text-align: center;
+      color: #1f2937;
+      margin-bottom: 8px;
+    }
+
+    .desc {
+      width: 100%;
+      text-align: center;
+      color: #6b7280;
+      font-size: 15px;
+      margin-bottom: 24px;
+    }
+
+    .search-box {
+      width: 100%;
+      padding: 13px 16px;
+      border: 1px solid #d1d5db;
+      border-radius: 12px;
+      font-size: 16px;
+      outline: none;
+      margin-bottom: 22px;
+    }
+
+    .search-box:focus {
+      border-color: #667eea;
+      box-shadow: 0 0 0 3px rgba(102,126,234,0.15);
+    }
+
+    .file-card {
+      display: block;
+      padding: 17px 18px;
+      margin-bottom: 12px;
+      background: #f9fafb;
+      border: 1px solid #e5e7eb;
+      border-radius: 14px;
+      text-decoration: none;
+      color: #111827;
+      transition: all 0.2s ease;
+    }
+
+    .file-card:hover {
+      background: #eef2ff;
+      border-color: #667eea;
+      transform: translateY(-2px);
+    }
+
+    .file-title {
+      font-size: 17px;
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+
+    .file-meta {
+      font-size: 13px;
+      color: #6b7280;
+      word-break: break-all;
+    }
+
+    .status {
+      text-align: center;
+      padding: 40px 20px;
+      color: #6b7280;
+    }
+
+    .error {
+      color: #dc2626;
+    }
+
+    @media (max-width: 600px) {
+      .container {
+        padding: 28px 18px;
+      }
+
+      .file-card {
+        padding: 15px 14px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="container">
+    <div class="top">
+      <a class="back" href="/">🏠 返回主页</a>
+    </div>
+
+    <h1>📚 Markdown 笔记</h1>
+    <p class="desc">列表由 GitHub Actions 自动扫描 notes 文件夹生成。</p>
+
+    <input
+      id="searchInput"
+      class="search-box"
+      type="search"
+      placeholder="搜索笔记标题或路径..."
+    >
+
+    <div id="fileList">
+      <div class="status">正在加载笔记列表...</div>
+    </div>
+  </main>
+
+  <script>
+    const fileList = document.getElementById("fileList");
+    const searchInput = document.getElementById("searchInput");
+
+    let allFiles = [];
+
+    function formatDate(isoString) {
+      if (!isoString) return "未知时间";
+
+      try {
+        return new Date(isoString).toLocaleString("zh-CN", {
+          year: "numeric",
+          month: "2-digit",
+          day: "2-digit",
+          hour: "2-digit",
+          minute: "2-digit"
+        });
+      } catch {
+        return "未知时间";
+      }
+    }
+
+    function renderFiles(files) {
+      if (!files.length) {
+        fileList.innerHTML = `<div class="status">没有找到匹配的 Markdown 文件。</div>`;
+        return;
+      }
+
+      fileList.innerHTML = files.map(file => {
+        const encodedPath = encodeURIComponent(file.path);
+
+        return `
+          <a class="file-card" href="/reader.html?file=${encodedPath}">
+            <div class="file-title">📄 ${file.title}</div>
+            <div class="file-meta">
+              ${file.path} · 更新时间：${formatDate(file.updatedAt)}
+            </div>
+          </a>
+        `;
+      }).join("");
+    }
+
+    async function loadIndex() {
+      try {
+        const response = await fetch("./md-index.json", {
+          cache: "no-store"
+        });
+
+        if (!response.ok) {
+          throw new Error(`状态码：${response.status}`);
+        }
+
+        const data = await response.json();
+        allFiles = Array.isArray(data.files) ? data.files : [];
+
+        if (!allFiles.length) {
+          fileList.innerHTML = `<div class="status">notes 文件夹里暂时没有 Markdown 文件。</div>`;
+          return;
+        }
+
+        renderFiles(allFiles);
+      } catch (error) {
+        fileList.innerHTML = `
+          <div class="status error">
+            ❌ md-index.json 加载失败：${error.message}<br>
+            请确认 GitHub Actions 已经成功运行，并生成了 md-index.json 文件。
+          </div>
+        `;
+      }
+    }
+
+    searchInput.addEventListener("input", () => {
+      const keyword = searchInput.value.trim().toLowerCase();
+
+      const filtered = allFiles.filter(file => {
+        const title = (file.title || "").toLowerCase();
+        const path = (file.path || "").toLowerCase();
+        return title.includes(keyword) || path.includes(keyword);
+      });
+
+      renderFiles(filtered);
+    });
+
+    loadIndex();
+  </script>
+</body>
+</html>

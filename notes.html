@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Markdown 笔记列表</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+
+    body {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      min-height: 100vh;
+      padding: 24px;
+    }
+
+    .wrap {
+      max-width: 800px;
+      margin: 40px auto;
+      background: #fff;
+      border-radius: 20px;
+      padding: 36px 28px;
+      box-shadow: 0 20px 60px rgba(0,0,0,0.25);
+    }
+
+    h1 {
+      text-align: center;
+      color: #222;
+      margin-bottom: 10px;
+    }
+
+    .tip {
+      text-align: center;
+      color: #666;
+      margin-bottom: 28px;
+      font-size: 15px;
+    }
+
+    .md-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .md-item {
+      display: block;
+      padding: 16px 18px;
+      background: #f8f9fa;
+      border-radius: 12px;
+      text-decoration: none;
+      color: #222;
+      transition: all 0.25s ease;
+      word-break: break-all;
+    }
+
+    .md-item:hover {
+      background: #667eea;
+      color: #fff;
+      transform: translateY(-2px);
+    }
+
+    .back {
+      display: inline-block;
+      margin-bottom: 20px;
+      color: #667eea;
+      text-decoration: none;
+      font-weight: 600;
+    }
+
+    @media (max-width: 600px) {
+      .wrap {
+        padding: 28px 18px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <a class="back" href="/">🏠 返回主页</a>
+
+    <h1>📝 Markdown 笔记列表</h1>
+    <p class="tip">点击下面的文件，进入独立阅读页查看内容。</p>
+
+    <div class="md-list">
+      <a class="md-item" href="/reader.html?file=notes/README.md">
+        📄 README.md
+      </a>
+
+      <a class="md-item" href="/reader.html?file=notes/github-pages教程.md">
+        📄 github-pages教程.md
+      </a>
+
+      <a class="md-item" href="/reader.html?file=notes/markdown语法.md">
+        📄 markdown语法.md
+      </a>
+
+      <a class="md-item" href="/reader.html?file=notes/学习笔记.md">
+        📄 学习笔记.md
+      </a>
+    </div>
+  </div>
+</body>
+</html>
