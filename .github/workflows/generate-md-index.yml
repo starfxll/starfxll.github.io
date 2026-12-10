@@ -1,0 +1,99 @@
+name: Generate Markdown Index
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - "notes/**.md"
+      - "notes/**/*.md"
+      - ".github/workflows/generate-md-index.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  generate-md-index:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Generate md-index.json
+        shell: bash
+        run: |
+          python3 << 'PY'
+          import os
+          import json
+          import re
+          from datetime import datetime, timezone
+
+          notes_dir = "notes"
+          output_file = "md-index.json"
+
+          def slugify_filename(filename):
+              name = os.path.splitext(filename)
+              return name
+
+          def extract_title(path, fallback_name):
+              try:
+                  with open(path, "r", encoding="utf-8") as f:
+                      for line in f:
+                          line = line.strip()
+                          if not line:
+                              continue
+                          if line.startswith("#"):
+                              title = line.lstrip("#").strip()
+                              if title:
+                                  return title
+                          break
+              except Exception:
+                  pass
+              return fallback_name
+
+          files = []
+
+          if os.path.isdir(notes_dir):
+              for root, dirs, filenames in os.walk(notes_dir):
+                  dirs.sort()
+                  for filename in sorted(filenames):
+                      if not filename.lower().endswith(".md"):
+                          continue
+
+                      full_path = os.path.join(root, filename)
+                      relative_path = full_path.replace(os.sep, "/")
+                      stat = os.stat(full_path)
+                      fallback_title = slugify_filename(filename)
+                      title = extract_title(full_path, fallback_title)
+
+                      files.append({
+                          "title": title,
+                          "path": relative_path,
+                          "updatedAt": datetime.fromtimestamp(
+                              stat.st_mtime,
+                              timezone.utc
+                          ).isoformat()
+                      })
+
+          files.sort(key=lambda item: item["updatedAt"], reverse=True)
+
+          data = {
+              "generatedAt": datetime.now(timezone.utc).isoformat(),
+              "count": len(files),
+              "files": files
+          }
+
+          with open(output_file, "w", encoding="utf-8") as f:
+              json.dump(data, f, ensure_ascii=False, indent=2)
+              f.write("\n")
+
+          print(f"Generated {output_file}, markdown count: {len(files)}")
+          PY
+
+      - name: Commit generated index
+        uses: stefanzweifel/git-auto-commit-action@v5
+        with:
+          commit_message: "chore: auto update markdown index"
+          file_pattern: "md-index.json"
