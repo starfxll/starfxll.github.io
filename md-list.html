@@ -1,154 +1,151 @@
-
 <!DOCTYPE html>
 <html lang="zh-CN">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>我的 Markdown 笔记库</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Markdown 笔记列表</title>
   <style>
-    :root {
-      --bg-primary: #ffffff;
-      --bg-card: #ffffff;
-      --text-primary: #1f2937;
-      --text-secondary: #4b5563;
-      --border-color: #e5e7eb;
-      --accent-color: #667eea;
-      --accent-hover: #5a67d8;
-      --shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
-    }
-
-    /* 手动深色模式变量 */
-    html.dark {
-      --bg-primary: #111827;
-      --bg-card: #1f2937;
-      --text-primary: #f9fafb;
-      --text-secondary: #e5e7eb;
-      --border-color: #374151;
-      --accent-color: #818cf8;
-      --accent-hover: #a5b4fc;
-      --shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.5);
-    }
-
-    * { margin: 0; padding: 0; box-sizing: border-box; transition: background-color 0.3s, color 0.3s; }
-    
-    body {
-      background: var(--bg-primary);
-      color: var(--text-primary);
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      line-height: 1.6;
+    }
+
+    body {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
       min-height: 100vh;
       padding: 20px;
     }
 
-    .container { max-width: 800px; margin: 0 auto; }
+    .container {
+      max-width: 850px;
+      margin: 40px auto;
+      background: #fff;
+      border-radius: 20px;
+      padding: 36px 28px;
+      box-shadow: 0 20px 60px rgba(0,0,0,0.25);
+    }
 
-    header {
+    .top {
       display: flex;
-      justify-content: space-between;
       align-items: center;
-      margin-bottom: 30px;
-      padding-bottom: 20px;
-      border-bottom: 1px solid var(--border-color);
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 28px;
+      flex-wrap: wrap;
     }
 
-    h1 { font-size: 1.8rem; font-weight: 700; color: var(--text-primary); }
-
-    .controls { display: flex; gap: 10px; align-items: center; }
-
-    input[type="text"] {
-      padding: 10px 15px;
-      border-radius: 8px;
-      border: 1px solid var(--border-color);
-      background: var(--bg-card);
-      color: var(--text-primary);
-      width: 200px;
-      outline: none;
-    }
-
-    input[type="text"]:focus { border-color: var(--accent-color); }
-
-    button {
-      padding: 10px 15px;
-      border-radius: 8px;
-      border: none;
-      background: var(--accent-color);
-      color: white;
-      cursor: pointer;
+    .back {
+      color: #667eea;
+      text-decoration: none;
       font-weight: 600;
     }
 
-    button:hover { background: var(--accent-hover); }
-
-    .file-list {
-      display: grid;
-      gap: 15px;
+    h1 {
+      width: 100%;
+      text-align: center;
+      color: #1f2937;
+      margin-bottom: 8px;
     }
 
-    .file-item {
-      background: var(--bg-card);
-      padding: 20px;
+    .desc {
+      width: 100%;
+      text-align: center;
+      color: #6b7280;
+      font-size: 15px;
+      margin-bottom: 24px;
+    }
+
+    .search-box {
+      width: 100%;
+      padding: 13px 16px;
+      border: 1px solid #d1d5db;
       border-radius: 12px;
-      box-shadow: var(--shadow);
-      text-decoration: none;
-      color: var(--text-primary);
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      border: 1px solid transparent;
+      font-size: 16px;
+      outline: none;
+      margin-bottom: 22px;
     }
 
-    .file-item:hover {
-      border-color: var(--accent-color);
+    .search-box:focus {
+      border-color: #667eea;
+      box-shadow: 0 0 0 3px rgba(102,126,234,0.15);
+    }
+
+    .file-card {
+      display: block;
+      padding: 17px 18px;
+      margin-bottom: 12px;
+      background: #f9fafb;
+      border: 1px solid #e5e7eb;
+      border-radius: 14px;
+      text-decoration: none;
+      color: #111827;
+      transition: all 0.2s ease;
+    }
+
+    .file-card:hover {
+      background: #eef2ff;
+      border-color: #667eea;
       transform: translateY(-2px);
     }
 
-    .file-name { font-weight: 600; font-size: 1.1rem; }
-    .file-meta { font-size: 0.85rem; color: var(--text-secondary); margin-top: 5px; }
+    .file-title {
+      font-size: 17px;
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
 
-    .empty-state {
+    .file-meta {
+      font-size: 13px;
+      color: #6b7280;
+      word-break: break-all;
+    }
+
+    .status {
       text-align: center;
-      padding: 50px;
-      color: var(--text-secondary);
+      padding: 40px 20px;
+      color: #6b7280;
+    }
+
+    .error {
+      color: #dc2626;
     }
 
     @media (max-width: 600px) {
-      header { flex-direction: column; align-items: stretch; gap: 15px; }
-      .controls { flex-direction: column; width: 100%; }
-      input[type="text"] { width: 100%; }
-      button { width: 100%; }
+      .container {
+        padding: 28px 18px;
+      }
+
+      .file-card {
+        padding: 15px 14px;
+      }
     }
   </style>
 </head>
 <body>
-  <div class="container">
-    <header>
-      <h1>📚 笔记库</h1>
-      <div class="controls">
-        <input type="text" id="searchInput" placeholder="搜索笔记...">
-        <button id="themeToggle">🌙 深色模式</button>
-      </div>
-    </header>
-
-    <div id="fileList" class="file-list">
-      <div class="empty-state">正在加载文件列表...</div>
+  <main class="container">
+    <div class="top">
+      <a class="back" href="/">🏠 返回主页</a>
     </div>
-  </div>
+
+    <h1>📚 Markdown 笔记</h1>
+    <p class="desc">列表由 GitHub Actions 自动扫描 notes 文件夹生成。</p>
+
+    <input
+      id="searchInput"
+      class="search-box"
+      type="search"
+      placeholder="搜索笔记标题或路径..."
+    >
+
+    <div id="fileList">
+      <div class="status">正在加载笔记列表...</div>
+    </div>
+  </main>
 
   <script>
-    // 配置：这里填写你的 GitHub Pages 仓库基础路径
-    // 如果是 username.github.io/repo-name/，则填 '/repo-name/'
-    // 如果是 username.github.io/，则填 '/'
-   // const BASE_PATH = '/'; 
-    
-    // 模拟文件列表数据 (实际项目中通常通过 fetch API 获取目录结构或硬编码)
-    // 注意：GitHub Pages 静态托管无法直接列出目录，通常需要手动维护这个列表或使用构建脚本生成
-    // 这里为了演示，我们假设有一个固定的文件数组，或者你可以替换为 fetch 逻辑
-   // const mockFiles = [
-  //    { path: 'notes/hello-world.md', title: 'Hello World', date: '2023-10-01' },
-  //    { path: 'notes/js-basics.md', title: 'JavaScript 基础', date: '2023-10-05' },
-  //    { path: 'docs/project-plan.md', title: '项目计划文档', date: '2023-11-12' }
-  //  ];
-   const fileList = document.getElementById("fileList");
+    const fileList = document.getElementById("fileList");
     const searchInput = document.getElementById("searchInput");
 
     let allFiles = [];
@@ -231,88 +228,6 @@
     });
 
     loadIndex();
-    // 主题切换逻辑
-    const themeToggle = document.getElementById('themeToggle');
-    const htmlEl = document.documentElement;
-
-    function initTheme() {
-      const savedTheme = localStorage.getItem('theme');
-      if (savedTheme === 'dark') {
-        htmlEl.classList.add('dark');
-        themeToggle.textContent = '☀️ 浅色模式';
-      } else {
-        htmlEl.classList.remove('dark');
-        themeToggle.textContent = '🌙 深色模式';
-      }
-    }
-
-    themeToggle.addEventListener('click', () => {
-      const isDark = htmlEl.classList.toggle('dark');
-      localStorage.setItem('theme', isDark ? 'dark' : 'light');
-      themeToggle.textContent = isDark ? '☀️ 浅色模式' : '🌙 深色模式';
-    });
-
-    initTheme();
-
-    // 渲染文件列表
-    const fileListEl = document.getElementById('fileList');
-    const searchInput = document.getElementById('searchInput');
-
-    function renderList(files) {
-      if (files.length === 0) {
-        fileListEl.innerHTML = '<div class="empty-state">没有找到匹配的笔记</div>';
-        return;
-      }
-
-      fileListEl.innerHTML = files.map(file => {
-        // 核心修复：使用 Base64 编码路径，确保手机端传输安全
-        const safePath = btoa(encodeURIComponent(file.path));
-        const link = `reader.html?file=${safePath}`;
-        
-        return `
-          <a href="${link}" class="file-item">
-            <div>
-              <div class="file-name">${file.title || file.path.split('/').pop()}</div>
-              <div class="file-meta">${file.path} • ${file.date}</div>
-            </div>
-            <span style="color: var(--accent-color)">→</span>
-          </a>
-        `;
-      }).join('');
-    }
-
-    // 初始化渲染
-    renderList(mockFiles);
-
-    // 搜索功能
-    searchInput.addEventListener('input', (e) => {
-      const keyword = e.target.value.toLowerCase();
-      const filtered = mockFiles.filter(f => 
-        f.title.toLowerCase().includes(keyword) || 
-        f.path.toLowerCase().includes(keyword)
-      );
-      renderList(filtered);
-    });
-
-    // 如果你需要动态获取 GitHub 仓库文件列表，可以使用以下 fetch 逻辑替换 mockFiles
-    /*
-    async function fetchRepoFiles() {
-      try {
-        // 替换为你的 GitHub API 地址
-        const res = await fetch('https://api.github.com/repos/username/repo/contents/notes');
-        const data = await res.json();
-        const mdFiles = data.filter(item => item.name.endsWith('.md')).map(item => ({
-          path: item.path,
-          title: item.name.replace('.md', ''),
-          date: new Date().toISOString().split('T')[0] // 简化处理
-        }));
-        renderList(mdFiles);
-      } catch (err) {
-        fileListEl.innerHTML = '<div class="empty-state error">加载失败，请检查网络配置</div>';
-      }
-    }
-    fetchRepoFiles();
-    */
   </script>
 </body>
 </html>
