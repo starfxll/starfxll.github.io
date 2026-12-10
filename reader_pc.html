@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>笔记阅读页 - starfxll</title>
+    <!-- GitHub官方原生Markdown样式，渲染效果和GitHub预览完全一致 -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/github-markdown-css@5.6.1/github-markdown.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            background: #f6f8fa;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            padding: 20px;
+        }
+        /* 悬浮返回首页按钮 */
+        .back-home {
+            position: fixed;
+            top: 20px;
+            left: 20px;
+            padding: 10px 16px;
+            background: #667eea;
+            color: #fff;
+            border-radius: 8px;
+            text-decoration: none;
+            font-size: 14px;
+            font-weight: 500;
+            box-shadow: 0 4px 12px rgba(102, 126, 234, 0.3);
+            z-index: 999;
+            transition: all 0.3s ease;
+        }
+        .back-home:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 16px rgba(102, 126, 234, 0.4);
+        }
+        /* 沉浸式笔记内容容器 */
+        .markdown-body {
+            max-width: 900px;
+            margin: 60px auto 0;
+            padding: 40px;
+            background: #fff;
+            border-radius: 16px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+            min-height: 80vh;
+        }
+        /* 加载失败提示样式 */
+        .error-tip {
+            text-align: center;
+            color: #dc2626;
+            padding: 60px 20px;
+            font-size: 16px;
+        }
+    </style>
+</head>
+<body>
+    <!-- 一键返回首页悬浮按钮 -->
+    <a href="/" class="back-home">🏠 返回主页</a>
+<a id="edit-btn" href="#" target="_blank"
+   style="position:fixed;top:20px;right:20px;padding:10px 16px;background:#111827;color:#fff;border-radius:8px;text-decoration:none;font-size:14px;z-index:999;">
+  ✏️ 在 GitHub 编辑
+</a>
+    <!-- 笔记内容渲染容器 -->
+    <div id="md-content" class="markdown-body"></div>
+
+    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+    <script>
+        const urlParams = new URLSearchParams(window.location.search);
+        const mdFilePath = urlParams.get('file');
+        const contentDom = document.getElementById('md-content');
+
+        // 没有传入文件路径时，直接提示用户选择笔记
+        if (!mdFilePath) {
+            contentDom.innerHTML = `<div class="error-tip">请从主页选择要查看的笔记，传入正确的md文件路径参数</div>`;
+        } else {
+            // 禁用缓存，拉取最新的笔记内容
+            fetch(mdFilePath, { cache: 'no-store' })
+              .then(res => {
+                  if (!res.ok) throw new Error(`文件加载失败，状态码：${res.status}`);
+                  return res.text();
+              })
+              .then(text => {
+                  contentDom.innerHTML = marked.parse(text);
+                  // 自动设置页面标题为笔记的一级标题
+                  const firstTitle = contentDom.querySelector('h1');
+                  if (firstTitle) document.title = `${firstTitle.innerText} - starfxll的笔记`;
+              })
+              .catch(err => {
+                  contentDom.innerHTML = `<div class="error-tip">❌ 笔记加载失败：${err.message}<br>请确认md文件和reader.html在同一个仓库，路径填写正确</div>`;
+              })
+        }
+        
+        
+const owner = 'starfxll';
+const repo = 'starfxll.github.io';
+const branch = 'main';
+
+if (mdFilePath) {
+  document.getElementById('edit-btn').href =
+    `https://github.com/${owner}/${repo}/edit/${branch}/${mdFilePath}`;
+} else {
+  document.getElementById('edit-btn').style.display = 'none';
+}
+        
+    </script>
+</body>
+</html>

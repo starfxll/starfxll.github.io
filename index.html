@@ -98,10 +98,12 @@
         
         <div class="nav-list">
             <!-- 替换成你第一个普通仓库的名称 -->
-            <a href="/你的第一个仓库名/" class="nav-item">📁 项目1 - 自定义名称</a>
+            <a href="https://github.com/starfxll" class="nav-item">📁 项目1 - starfxll概述</a>
             <!-- 替换成你第二个普通仓库的名称 -->
-            <a href="/你的第二个仓库名/" class="nav-item">📁 项目2 - 自定义名称</a>
-            <a href="https://github.com/starfxll" target="_blank" class="nav-item">🐙 访问我的GitHub主页</a>
+            <a href="https://github.com/starfxll/starfxll.github.io" class="nav-item">📁 项目2 - starfxll仓库</a>
+            <!-- 替换成你第三个普通仓库的名称 -->
+            <a href="https://starfxll.github.io/reader.html?file=README.md" class="nav-item">📁 项目3 - 读取MD文件</a>
+            <a href="https://starfxll.github.io" target="_blank" class="nav-item">🐙 访问我的GitHub主页</a>
         </div>
 
         <!-- Markdown内容容器，放在JS代码之前，确保DOM先加载完成 -->
@@ -112,30 +114,7 @@
         </div>
     </div>
 
-    <!-- 引入开源的marked.js渲染库，CDN直接加载不用本地存文件 -->
-    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
-    <script>
-        // 从URL参数里拿到要加载的md文件路径，默认加载README.md
-        const urlParams = new URLSearchParams(window.location.search);
-        const mdFile = urlParams.get('file') || 'README.md';
-        const contentDom = document.getElementById('content');
 
-        // 强制禁用缓存，拉取最新的md文件内容
-        fetch(mdFile, { cache: 'no-store' })
-          .then(res => {
-            if (!res.ok) {
-                throw new Error(`文件加载失败，状态码：${res.status}`);
-            }
-            return res.text();
-          })
-          .then(text => {
-            // 渲染Markdown内容到页面容器里
-            contentDom.innerHTML = marked.parse(text);
-          })
-          .catch(err => {
-            // 加载失败时显示友好提示，方便排查问题
-            contentDom.innerHTML = `<p style="color: #dc2626; text-align: center;">❌ 加载失败：${err.message}<br>请确认md文件和index.html在仓库根目录下，路径填写正确</p>`;
-          })
-    </script>
+
 </body>
 </html>
