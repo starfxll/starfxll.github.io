@@ -1,236 +1,524 @@
-
 <!DOCTYPE html>
 <html lang="zh-CN">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>我的 Markdown 笔记库</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Markdown 笔记列表</title>
   <style>
-    :root {
-      --bg-primary: #ffffff;
-      --bg-card: #ffffff;
-      --text-primary: #1f2937;
-      --text-secondary: #4b5563;
-      --border-color: #e5e7eb;
-      --accent-color: #667eea;
-      --accent-hover: #5a67d8;
-      --shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
-    }
-
-    /* 手动深色模式变量 */
-    html.dark {
-      --bg-primary: #111827;
-      --bg-card: #1f2937;
-      --text-primary: #f9fafb;
-      --text-secondary: #e5e7eb;
-      --border-color: #374151;
-      --accent-color: #818cf8;
-      --accent-hover: #a5b4fc;
-      --shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.5);
-    }
-
-    * { margin: 0; padding: 0; box-sizing: border-box; transition: background-color 0.3s, color 0.3s; }
-    
-    body {
-      background: var(--bg-primary);
-      color: var(--text-primary);
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      line-height: 1.6;
+    }
+
+    body {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
       min-height: 100vh;
       padding: 20px;
     }
 
-    .container { max-width: 800px; margin: 0 auto; }
-
-    header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 30px;
-      padding-bottom: 20px;
-      border-bottom: 1px solid var(--border-color);
+    .container {
+      max-width: 860px;
+      margin: 40px auto;
+      background: #fff;
+      border-radius: 20px;
+      padding: 36px 28px;
+      box-shadow: 0 20px 60px rgba(0,0,0,0.25);
     }
 
-    h1 { font-size: 1.8rem; font-weight: 700; color: var(--text-primary); }
-
-    .controls { display: flex; gap: 10px; align-items: center; }
-
-    input[type="text"] {
-      padding: 10px 15px;
-      border-radius: 8px;
-      border: 1px solid var(--border-color);
-      background: var(--bg-card);
-      color: var(--text-primary);
-      width: 200px;
-      outline: none;
+    .top {
+      margin-bottom: 24px;
     }
 
-    input[type="text"]:focus { border-color: var(--accent-color); }
-
-    button {
-      padding: 10px 15px;
-      border-radius: 8px;
-      border: none;
-      background: var(--accent-color);
-      color: white;
-      cursor: pointer;
+    .back {
+      display: inline-block;
+      margin-bottom: 18px;
+      color: #667eea;
+      text-decoration: none;
       font-weight: 600;
     }
 
-    button:hover { background: var(--accent-hover); }
+    h1 {
+      color: #222;
+      margin-bottom: 8px;
+      font-size: 28px;
+    }
+
+    .meta {
+      color: #666;
+      font-size: 14px;
+    }
+
+    .toolbar {
+      display: flex;
+      gap: 12px;
+      align-items: center;
+      margin: 22px 0;
+      flex-wrap: wrap;
+    }
+
+    #searchInput {
+      flex: 1;
+      min-width: 220px;
+      padding: 13px 16px;
+      border: 1px solid #ddd;
+      border-radius: 12px;
+      font-size: 16px;
+      outline: none;
+    }
+
+    #searchInput:focus {
+      border-color: #667eea;
+      box-shadow: 0 0 0 3px rgba(102,126,234,0.15);
+    }
+
+    #pageSizeSelect {
+      padding: 13px 12px;
+      border: 1px solid #ddd;
+      border-radius: 12px;
+      font-size: 15px;
+      background: #fff;
+      color: #333;
+    }
 
     .file-list {
-      display: grid;
-      gap: 15px;
-    }
-
-    .file-item {
-      background: var(--bg-card);
-      padding: 20px;
-      border-radius: 12px;
-      box-shadow: var(--shadow);
-      text-decoration: none;
-      color: var(--text-primary);
       display: flex;
-      justify-content: space-between;
-      align-items: center;
-      border: 1px solid transparent;
+      flex-direction: column;
+      gap: 12px;
     }
 
-    .file-item:hover {
-      border-color: var(--accent-color);
+    .file-card {
+      display: block;
+      padding: 18px;
+      background: #f8f9fa;
+      border: 1px solid #eef0f4;
+      border-radius: 14px;
+      text-decoration: none;
+      color: #222;
+      transition: all 0.25s ease;
+    }
+
+    .file-card:hover {
+      background: #eef2ff;
+      border-color: #667eea;
       transform: translateY(-2px);
     }
 
-    .file-name { font-weight: 600; font-size: 1.1rem; }
-    .file-meta { font-size: 0.85rem; color: var(--text-secondary); margin-top: 5px; }
+    .file-title {
+      font-size: 17px;
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
 
-    .empty-state {
+    .file-path {
+      font-size: 13px;
+      color: #666;
+      word-break: break-all;
+      margin-bottom: 8px;
+    }
+
+    .file-time {
+      font-size: 12px;
+      color: #888;
+    }
+
+    .status {
       text-align: center;
-      padding: 50px;
-      color: var(--text-secondary);
+      padding: 40px 20px;
+      color: #666;
+    }
+
+    .error {
+      color: #dc2626;
+    }
+
+    .pagination {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      margin-top: 26px;
+      flex-wrap: wrap;
+    }
+
+    .page-btn {
+      min-width: 40px;
+      height: 38px;
+      padding: 0 12px;
+      border: 1px solid #ddd;
+      border-radius: 10px;
+      background: #fff;
+      color: #333;
+      font-size: 14px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .page-btn:hover:not(:disabled) {
+      border-color: #667eea;
+      color: #667eea;
+    }
+
+    .page-btn.active {
+      background: #667eea;
+      border-color: #667eea;
+      color: #fff;
+    }
+
+    .page-btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .page-info {
+      width: 100%;
+      text-align: center;
+      margin-top: 10px;
+      color: #777;
+      font-size: 13px;
+    }
+
+    /* 回到顶部悬浮按钮 */
+    #backToTop {
+      position: fixed;
+      bottom: 32px;
+      right: 24px;
+      width: 52px;
+      height: 52px;
+      border-radius: 50%;
+      background: #667eea;
+      color: #fff;
+      border: none;
+      font-size: 20px;
+      cursor: pointer;
+      box-shadow: 0 6px 20px rgba(102,126,234,0.35);
+      z-index: 999;
+      opacity: 0;
+      visibility: hidden;
+      transition: all 0.3s ease;
+    }
+
+    #backToTop.show {
+      opacity: 1;
+      visibility: visible;
+    }
+
+    #backToTop:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 8px 24px rgba(102,126,234,0.45);
     }
 
     @media (max-width: 600px) {
-      header { flex-direction: column; align-items: stretch; gap: 15px; }
-      .controls { flex-direction: column; width: 100%; }
-      input[type="text"] { width: 100%; }
-      button { width: 100%; }
+      body {
+        padding: 12px;
+      }
+
+      .container {
+        padding: 28px 18px;
+      }
+
+      h1 {
+        font-size: 23px;
+      }
+
+      .toolbar {
+        flex-direction: column;
+        align-items: stretch;
+      }
+
+      #pageSizeSelect {
+        width: 100%;
+      }
+
+      .page-btn {
+        min-width: 36px;
+        height: 36px;
+      }
+
+      #backToTop {
+        width: 46px;
+        height: 46px;
+        bottom: 20px;
+        right: 16px;
+      }
     }
   </style>
 </head>
 <body>
-  <div class="container">
-    <header>
-      <h1>📚 笔记库</h1>
-      <div class="controls">
-        <input type="text" id="searchInput" placeholder="搜索笔记...">
-        <button id="themeToggle">🌙 深色模式</button>
-      </div>
-    </header>
+  <main class="container">
+    <div class="top">
+      <a class="back" href="/">🏠 返回主页</a>
+      <h1>📚 Markdown 笔记列表</h1>
+      <div class="meta" id="metaText">正在加载笔记列表...</div>
+    </div>
+
+    <div class="toolbar">
+      <input
+        id="searchInput"
+        type="search"
+        placeholder="搜索笔记标题或路径..."
+        disabled
+      >
+      <select id="pageSizeSelect" disabled>
+        <option value="8">每页 8 篇</option>
+        <option value="12" selected>每页 12 篇</option>
+        <option value="20">每页 20 篇</option>
+        <option value="50">每页 50 篇</option>
+      </select>
+    </div>
 
     <div id="fileList" class="file-list">
-      <div class="empty-state">正在加载文件列表...</div>
+      <div class="status">正在读取 md-index.json...</div>
     </div>
-  </div>
+
+    <div id="pagination" class="pagination"></div>
+  </main>
+
+  <!-- 一键回到顶部按钮 -->
+  <button id="backToTop" title="回到顶部">⬆️</button>
 
   <script>
-    // 配置：这里填写你的 GitHub Pages 仓库基础路径
-    // 如果是 username.github.io/repo-name/，则填 '/repo-name/'
-    // 如果是 username.github.io/，则填 '/'
-    const BASE_PATH = '/'; 
-    
-    // 模拟文件列表数据 (实际项目中通常通过 fetch API 获取目录结构或硬编码)
-    // 注意：GitHub Pages 静态托管无法直接列出目录，通常需要手动维护这个列表或使用构建脚本生成
-    // 这里为了演示，我们假设有一个固定的文件数组，或者你可以替换为 fetch 逻辑
-    const mockFiles = [
-      { path: 'notes/hello-world.md', title: 'Hello World', date: '2023-10-01' },
-      { path: 'notes/js-basics.md', title: 'JavaScript 基础', date: '2023-10-05' },
-      { path: 'docs/project-plan.md', title: '项目计划文档', date: '2023-11-12' }
-    ];
+    const fileList = document.getElementById("fileList");
+    const metaText = document.getElementById("metaText");
+    const searchInput = document.getElementById("searchInput");
+    const pageSizeSelect = document.getElementById("pageSizeSelect");
+    const pagination = document.getElementById("pagination");
+    const backToTopBtn = document.getElementById("backToTop");
 
-    // 主题切换逻辑
-    const themeToggle = document.getElementById('themeToggle');
-    const htmlEl = document.documentElement;
+    let allFiles = [];
+    let filteredFiles = [];
+    let currentPage = 1;
+    let pageSize = Number(pageSizeSelect.value);
 
-    function initTheme() {
-      const savedTheme = localStorage.getItem('theme');
-      if (savedTheme === 'dark') {
-        htmlEl.classList.add('dark');
-        themeToggle.textContent = '☀️ 浅色模式';
+    // 回到顶部逻辑
+    window.addEventListener("scroll", () => {
+      if (window.scrollY > 300) {
+        backToTopBtn.classList.add("show");
       } else {
-        htmlEl.classList.remove('dark');
-        themeToggle.textContent = '🌙 深色模式';
+        backToTopBtn.classList.remove("show");
+      }
+    });
+
+    backToTopBtn.addEventListener("click", () => {
+      window.scrollTo({
+        top: 0,
+        behavior: "smooth"
+      });
+    });
+
+    function formatDate(isoString) {
+      if (!isoString) return "未知时间";
+
+      try {
+        return new Date(isoString).toLocaleString("zh-CN", {
+          year: "numeric",
+          month: "2-digit",
+          day: "2-digit",
+          hour: "2-digit",
+          minute: "2-digit"
+        });
+      } catch {
+        return "未知时间";
       }
     }
 
-    themeToggle.addEventListener('click', () => {
-      const isDark = htmlEl.classList.toggle('dark');
-      localStorage.setItem('theme', isDark ? 'dark' : 'light');
-      themeToggle.textContent = isDark ? '☀️ 浅色模式' : '🌙 深色模式';
-    });
+    function escapeHtml(text) {
+      const div = document.createElement("div");
+      div.textContent = text || "";
+      return div.innerHTML;
+    }
 
-    initTheme();
+    function getTotalPages() {
+      return Math.max(1, Math.ceil(filteredFiles.length / pageSize));
+    }
 
-    // 渲染文件列表
-    const fileListEl = document.getElementById('fileList');
-    const searchInput = document.getElementById('searchInput');
+    function renderFiles() {
+      const totalPages = getTotalPages();
 
-    function renderList(files) {
-      if (files.length === 0) {
-        fileListEl.innerHTML = '<div class="empty-state">没有找到匹配的笔记</div>';
+      if (currentPage > totalPages) {
+        currentPage = totalPages;
+      }
+
+      const startIndex = (currentPage - 1) * pageSize;
+      const endIndex = startIndex + pageSize;
+      const pageFiles = filteredFiles.slice(startIndex, endIndex);
+
+      if (!pageFiles.length) {
+        fileList.innerHTML = `<div class="status">没有找到匹配的 Markdown 文件。</div>`;
+        pagination.innerHTML = "";
         return;
       }
 
-      fileListEl.innerHTML = files.map(file => {
-        // 核心修复：使用 Base64 编码路径，确保手机端传输安全
-        const safePath = btoa(encodeURIComponent(file.path));
-        const link = `reader.html?file=${safePath}`;
-        
+      fileList.innerHTML = pageFiles.map(file => {
+        const encodedPath = encodeURIComponent(file.path);
+        const updateTime = file.mtime || file.updatedAt;
+
         return `
-          <a href="${link}" class="file-item">
-            <div>
-              <div class="file-name">${file.title || file.path.split('/').pop()}</div>
-              <div class="file-meta">${file.path} • ${file.date}</div>
-            </div>
-            <span style="color: var(--accent-color)">→</span>
+          <a class="file-card" href="/reader.html?file=${encodedPath}">
+            <div class="file-title">📄 ${escapeHtml(file.title)}</div>
+            <div class="file-path">${escapeHtml(file.path)}</div>
+            <div class="file-time">更新时间：${formatDate(updateTime)}</div>
           </a>
         `;
-      }).join('');
+      }).join("");
+
+      renderPagination();
     }
 
-    // 初始化渲染
-    renderList(mockFiles);
+    function createPageButton(label, page, options = {}) {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = "page-btn";
+      button.textContent = label;
+      button.disabled = Boolean(options.disabled);
 
-    // 搜索功能
-    searchInput.addEventListener('input', (e) => {
-      const keyword = e.target.value.toLowerCase();
-      const filtered = mockFiles.filter(f => 
-        f.title.toLowerCase().includes(keyword) || 
-        f.path.toLowerCase().includes(keyword)
-      );
-      renderList(filtered);
-    });
+      if (options.active) {
+        button.classList.add("active");
+      }
 
-    // 如果你需要动态获取 GitHub 仓库文件列表，可以使用以下 fetch 逻辑替换 mockFiles
-    /*
-    async function fetchRepoFiles() {
-      try {
-        // 替换为你的 GitHub API 地址
-        const res = await fetch('https://api.github.com/repos/username/repo/contents/notes');
-        const data = await res.json();
-        const mdFiles = data.filter(item => item.name.endsWith('.md')).map(item => ({
-          path: item.path,
-          title: item.name.replace('.md', ''),
-          date: new Date().toISOString().split('T')[0] // 简化处理
+      if (!options.disabled && page) {
+        button.addEventListener("click", () => {
+          currentPage = page;
+          renderFiles();
+          window.scrollTo({
+            top: 0,
+            behavior: "smooth"
+          });
+        });
+      }
+
+      return button;
+    }
+
+    function renderPagination() {
+      const totalPages = getTotalPages();
+
+      if (filteredFiles.length === 0) {
+        pagination.innerHTML = "";
+        return;
+      }
+
+      pagination.innerHTML = "";
+
+      const prevButton = createPageButton("上一页", currentPage - 1, {
+        disabled: currentPage === 1
+      });
+
+      const nextButton = createPageButton("下一页", currentPage + 1, {
+        disabled: currentPage === totalPages
+      });
+
+      pagination.appendChild(prevButton);
+
+      const maxVisiblePages = 5;
+      let startPage = Math.max(1, currentPage - 2);
+      let endPage = Math.min(totalPages, startPage + maxVisiblePages - 1);
+
+      if (endPage - startPage < maxVisiblePages - 1) {
+        startPage = Math.max(1, endPage - maxVisiblePages + 1);
+      }
+
+      if (startPage > 1) {
+        pagination.appendChild(createPageButton("1", 1));
+
+        if (startPage > 2) {
+          const dots = document.createElement("span");
+          dots.className = "page-btn";
+          dots.textContent = "...";
+          dots.disabled = true;
+          pagination.appendChild(dots);
+        }
+      }
+
+      for (let page = startPage; page <= endPage; page++) {
+        pagination.appendChild(createPageButton(String(page), page, {
+          active: page === currentPage
         }));
-        renderList(mdFiles);
-      } catch (err) {
-        fileListEl.innerHTML = '<div class="empty-state error">加载失败，请检查网络配置</div>';
+      }
+
+      if (endPage < totalPages) {
+        if (endPage < totalPages - 1) {
+          const dots = document.createElement("span");
+          dots.className = "page-btn";
+          dots.textContent = "...";
+          dots.disabled = true;
+          pagination.appendChild(dots);
+        }
+
+        pagination.appendChild(createPageButton(String(totalPages), totalPages));
+      }
+
+      pagination.appendChild(nextButton);
+
+      const pageInfo = document.createElement("div");
+      pageInfo.className = "page-info";
+      pageInfo.textContent =
+        `第 ${currentPage} / ${totalPages} 页，当前显示 ${filteredFiles.length} 条搜索结果`;
+      pagination.appendChild(pageInfo);
+    }
+
+    function applySearch() {
+      const keyword = searchInput.value.trim().toLowerCase();
+
+      filteredFiles = allFiles.filter(file => {
+        const title = (file.title || "").toLowerCase();
+        const path = (file.path || "").toLowerCase();
+        return title.includes(keyword) || path.includes(keyword);
+      });
+
+      currentPage = 1;
+      metaText.textContent = `共 ${allFiles.length} 篇笔记，搜索结果 ${filteredFiles.length} 篇`;
+      renderFiles();
+    }
+
+    async function loadMarkdownIndex() {
+      try {
+        const response = await fetch("./md-index.json", {
+          cache: "no-store"
+        });
+
+        if (!response.ok) {
+          throw new Error(`md-index.json 加载失败，状态码：${response.status}`);
+        }
+
+        const data = await response.json();
+        allFiles = Array.isArray(data.files) ? data.files : [];
+        filteredFiles = allFiles;
+
+        if (!allFiles.length) {
+          metaText.textContent = "暂时没有 Markdown 笔记";
+          fileList.innerHTML = `<div class="status">notes 文件夹里暂时没有 Markdown 文件。</div>`;
+          pagination.innerHTML = "";
+          return;
+        }
+
+        metaText.textContent = `共 ${allFiles.length} 篇 Markdown 笔记`;
+        searchInput.disabled = false;
+        pageSizeSelect.disabled = false;
+        currentPage = 1;
+        renderFiles();
+      } catch (error) {
+        metaText.textContent = "笔记列表加载失败";
+        fileList.innerHTML = `
+          <div class="status error">
+            ❌ ${escapeHtml(error.message)}<br><br>
+            请确认 GitHub Actions 已成功运行，并且仓库根目录已生成 md-index.json。
+          </div>
+        `;
+        pagination.innerHTML = "";
       }
     }
-    fetchRepoFiles();
-    */
+
+    searchInput.addEventListener("input", applySearch);
+
+    pageSizeSelect.addEventListener("change", () => {
+      pageSize = Number(pageSizeSelect.value);
+      currentPage = 1;
+      renderFiles();
+    });
+
+    loadMarkdownIndex();
   </script>
 </body>
 </html>
