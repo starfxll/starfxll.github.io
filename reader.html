@@ -1,16 +1,14 @@
+
 <!DOCTYPE html>
 <html lang="zh-CN">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Markdown 笔记阅读器</title>
-  <!-- 引入 marked.js 解析 Markdown -->
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>阅读笔记</title>
   <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
   <style>
-    /* 全局变量定义，自动跟随系统深浅主题 */
     :root {
       --bg-primary: #ffffff;
-      --bg-secondary: #f8f9fa;
       --bg-card: #ffffff;
       --text-primary: #1f2937;
       --text-secondary: #4b5563;
@@ -22,31 +20,26 @@
       --code-text: #dc2626;
       --pre-bg: #1f2937;
       --pre-text: #f9fafb;
+      --shadow: 0 10px 40px rgba(0,0,0,0.1);
     }
 
-    @media (prefers-color-scheme: dark) {
-      :root {
-        --bg-primary: #111827;
-        --bg-secondary: #1f2937;
-        --bg-card: #1f2937;
-        --text-primary: #f9fafb;
-        --text-secondary: #e5e7eb;
-        --text-muted: #9ca3af;
-        --border-color: #374151;
-        --accent-color: #818cf8;
-        --accent-hover: #a5b4fc;
-        --code-bg: #374151;
-        --code-text: #fca5a5;
-        --pre-bg: #0f172a;
-        --pre-text: #f1f5f9;
-      }
+    html.dark {
+      --bg-primary: #111827;
+      --bg-card: #1f2937;
+      --text-primary: #f9fafb;
+      --text-secondary: #e5e7eb;
+      --text-muted: #9ca3af;
+      --border-color: #374151;
+      --accent-color: #818cf8;
+      --accent-hover: #a5b4fc;
+      --code-bg: #374151;
+      --code-text: #fca5a5;
+      --pre-bg: #0f172a;
+      --pre-text: #f1f5f9;
+      --shadow: 0 10px 40px rgba(0,0,0,0.5);
     }
 
-    * {
-      margin: 0;
-      padding: 0;
-      box-sizing: border-box;
-    }
+    * { margin: 0; padding: 0; box-sizing: border-box; transition: background-color 0.3s, color 0.3s; }
 
     body {
       background: var(--bg-primary);
@@ -63,7 +56,7 @@
       background: var(--bg-card);
       border-radius: 20px;
       padding: 36px 28px;
-      box-shadow: 0 10px 40px rgba(0,0,0,0.15);
+      box-shadow: var(--shadow);
     }
 
     .toolbar {
@@ -76,170 +69,71 @@
       flex-wrap: wrap;
     }
 
-    .toolbar a {
+    .btn {
       padding: 10px 16px;
       background: var(--accent-color);
       color: #fff;
       border-radius: 10px;
       text-decoration: none;
       font-weight: 600;
-      transition: all 0.2s ease;
+      border: none;
+      cursor: pointer;
+      font-size: 15px;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
     }
 
-    .toolbar a:hover {
-      background: var(--accent-hover);
-      transform: translateY(-1px);
-    }
+    .btn:hover { background: var(--accent-hover); transform: translateY(-1px); }
+    .btn-secondary { background: transparent; border: 1px solid var(--border-color); color: var(--text-secondary); }
+    .btn-secondary:hover { background: var(--bg-primary); color: var(--text-primary); }
 
-    /* 所有标题专门适配深色模式 */
-    .markdown-body h1 {
-      font-size: 2.2em;
-      font-weight: 800;
-      color: var(--text-primary);
-      margin: 1.2em 0 0.6em;
-      padding-bottom: 0.3em;
-      border-bottom: 2px solid var(--accent-color);
-    }
-
-    .markdown-body h2 {
-      font-size: 1.7em;
-      font-weight: 700;
-      color: var(--text-primary);
-      margin: 1em 0 0.5em;
-      padding-bottom: 0.2em;
-      border-bottom: 1px solid var(--border-color);
-    }
-
-    .markdown-body h3 {
-      font-size: 1.35em;
-      font-weight: 700;
-      color: var(--text-primary);
-      margin: 0.9em 0 0.4em;
-    }
-
-    .markdown-body h4, .markdown-body h5, .markdown-body h6 {
-      font-size: 1.15em;
-      font-weight: 600;
-      color: var(--text-secondary);
-      margin: 0.8em 0 0.3em;
-    }
-
-    .markdown-body p {
-      color: var(--text-secondary);
-      font-size: 16px;
-      margin-bottom: 1em;
-    }
-
-    .markdown-body a {
-      color: var(--accent-color);
-      text-decoration: none;
-      border-bottom: 1px dashed var(--accent-color);
-    }
-
-    .markdown-body a:hover {
-      border-bottom-style: solid;
-    }
-
-    .markdown-body ul, .markdown-body ol {
-      padding-left: 2em;
-      margin-bottom: 1em;
-      color: var(--text-secondary);
-    }
-
-    .markdown-body li {
-      margin: 0.4em 0;
-    }
-
-    .markdown-body blockquote {
-      padding: 12px 20px;
-      background: var(--bg-secondary);
-      border-left: 4px solid var(--accent-color);
+    .file-path-display {
+      font-size: 14px;
       color: var(--text-muted);
-      margin: 1em 0;
-      border-radius: 8px;
+      word-break: break-all;
+      flex: 1;
+      min-width: 200px;
+      margin-left: 10px;
     }
 
-    .markdown-body code {
-      padding: 2px 6px;
-      background: var(--code-bg);
-      color: var(--code-text);
-      border-radius: 6px;
-      font-family: "Consolas", "Monaco", monospace;
-      font-size: 0.9em;
-    }
+    /* Markdown 样式适配 */
+    .markdown-body h1 { font-size: 2.2em; font-weight: 800; color: var(--text-primary); margin: 1.2em 0 0.6em; border-bottom: 2px solid var(--accent-color); padding-bottom: 0.3em; }
+    .markdown-body h2 { font-size: 1.7em; font-weight: 700; color: var(--text-primary); margin: 1em 0 0.5em; border-bottom: 1px solid var(--border-color); padding-bottom: 0.2em; }
+    .markdown-body h3 { font-size: 1.35em; font-weight: 700; color: var(--text-primary); margin: 0.9em 0 0.4em; }
+    .markdown-body p { color: var(--text-secondary); font-size: 16px; margin-bottom: 1em; }
+    .markdown-body a { color: var(--accent-color); text-decoration: none; border-bottom: 1px dashed var(--accent-color); }
+    .markdown-body a:hover { border-bottom-style: solid; }
+    .markdown-body ul, .markdown-body ol { padding-left: 2em; margin-bottom: 1em; color: var(--text-secondary); }
+    .markdown-body li { margin: 0.4em 0; }
+    .markdown-body blockquote { padding: 12px 20px; background: var(--bg-primary); border-left: 4px solid var(--accent-color); color: var(--text-muted); margin: 1em 0; border-radius: 8px; }
+    .markdown-body code { padding: 2px 6px; background: var(--code-bg); color: var(--code-text); border-radius: 6px; font-family: monospace; font-size: 0.9em; }
+    .markdown-body pre { padding: 18px 22px; background: var(--pre-bg); color: var(--pre-text); border-radius: 12px; overflow-x: auto; margin: 1.2em 0; }
+    .markdown-body pre code { padding: 0; background: transparent; color: inherit; }
+    .markdown-body img { max-width: 100%; border-radius: 12px; margin: 1em 0; }
+    .markdown-body table { width: 100%; border-collapse: collapse; margin: 1.2em 0; }
+    .markdown-body th, .markdown-body td { padding: 10px 14px; border: 1px solid var(--border-color); color: var(--text-secondary); }
+    .markdown-body th { background: var(--bg-primary); font-weight: 700; }
 
-    .markdown-body pre {
-      padding: 18px 22px;
-      background: var(--pre-bg);
-      color: var(--pre-text);
-      border-radius: 12px;
-      overflow-x: auto;
-      margin: 1.2em 0;
-    }
-
-    .markdown-body pre code {
-      padding: 0;
-      background: transparent;
-      color: inherit;
-    }
-
-    .markdown-body table {
-      width: 100%;
-      border-collapse: collapse;
-      margin: 1.2em 0;
-    }
-
-    .markdown-body th, .markdown-body td {
-      padding: 10px 14px;
-      border: 1px solid var(--border-color);
-      color: var(--text-secondary);
-    }
-
-    .markdown-body th {
-      background: var(--bg-secondary);
-      font-weight: 700;
-    }
-
-    .markdown-body img {
-      max-width: 100%;
-      border-radius: 12px;
-      margin: 1em 0;
-    }
-
-    .status {
-      text-align: center;
-      padding: 60px 20px;
-      color: var(--text-muted);
-    }
-
-    .error {
-      color: #ef4444;
-    }
+    .status { text-align: center; padding: 60px 20px; color: var(--text-muted); }
+    .error { color: #ef4444; }
 
     @media (max-width: 600px) {
-      body {
-        padding: 12px;
-      }
-
-      .container {
-        padding: 24px 18px;
-      }
-
-      .markdown-body h1 {
-        font-size: 1.8em;
-      }
-
-      .markdown-body h2 {
-        font-size: 1.4em;
-      }
+      body { padding: 12px; }
+      .container { padding: 24px 18px; margin: 15px auto; }
+      .toolbar { flex-direction: column; align-items: stretch; }
+      .file-path-display { margin-left: 0; margin-top: 10px; }
+      .markdown-body h1 { font-size: 1.8em; }
     }
   </style>
 </head>
 <body>
   <main class="container">
     <div class="toolbar">
-      <a href="/md-list.html">📚 返回笔记列表</a>
-      <a id="edit-btn" target="_blank">✏️ 在 GitHub 编辑</a>
+      <a href="md-list.html" class="btn btn-secondary">📚 返回列表</a>
+      <button id="themeToggle" class="btn btn-secondary">🌙 深色模式</button>
+      <a id="editBtn" target="_blank" class="btn">✏️ 编辑</a>
+      <div id="filePathText" class="file-path-display">加载中...</div>
     </div>
     <div id="markdown-content" class="markdown-body">
       <div class="status">正在加载 Markdown 文件...</div>
@@ -248,40 +142,82 @@
 
   <script>
     const contentEl = document.getElementById("markdown-content");
+    const filePathText = document.getElementById("filePathText");
     const editBtn = document.getElementById("edit-btn");
-    const urlParams = new URLSearchParams(window.location.search);
-    const mdFilePath = urlParams.get("file");
+    const themeToggle = document.getElementById("themeToggle");
 
-    if (!mdFilePath) {
-      contentEl.innerHTML = `<div class="status error">❌ 请传入 file 参数指定要读取的 Markdown 文件</div>`;
-    } else {
-      // 自动生成 GitHub 编辑链接
-      editBtn.href = `https://github.com/starfxll/starfxll.github.io/edit/main/${mdFilePath}`;
+    // 1. 主题切换逻辑 (手动)
+    function initTheme() {
+      const savedTheme = localStorage.getItem('theme');
+      const htmlEl = document.documentElement;
+      if (savedTheme === 'dark') {
+        htmlEl.classList.add('dark');
+        themeToggle.textContent = '☀️ 浅色模式';
+      } else {
+        htmlEl.classList.remove('dark');
+        themeToggle.textContent = '🌙 深色模式';
+      }
+    }
 
-      // 加载 Markdown 文件
-      async function loadMarkdown() {
-        try {
-          const fullMdUrl = new URL(mdFilePath, window.location.origin + "/").href;
-          const response = await fetch(fullMdUrl, { cache: "no-store" });
+    themeToggle.addEventListener('click', () => {
+      const htmlEl = document.documentElement;
+      const isDark = htmlEl.classList.toggle('dark');
+      localStorage.setItem('theme', isDark ? 'dark' : 'light');
+      themeToggle.textContent = isDark ? '☀️ 浅色模式' : '🌙 深色模式';
+    });
 
-          if (!response.ok) {
-            throw new Error(`文件加载失败，状态码：${response.status}`);
-          }
+    initTheme();
 
-          const markdownText = await response.text();
-          contentEl.innerHTML = marked.parse(markdownText);
-        } catch (error) {
-          contentEl.innerHTML = `
-            <div class="status error">
-              ❌ ${error.message}<br><br>
-              请确认文件路径正确，且文件已经提交到 GitHub 仓库。
-            </div>
-          `;
-        }
+    // 2. 核心路径解析逻辑
+    async function main() {
+      const urlParams = new URLSearchParams(window.location.search);
+      const encodedPath = urlParams.get("file");
+
+      if (!encodedPath) {
+        contentEl.innerHTML = `<div class="status error">❌ 未指定文件参数</div>`;
+        return;
       }
 
-      loadMarkdown();
+      let mdFilePath;
+      try {
+        // 核心修复：Base64 解码 + URL 解码，还原真实路径
+        mdFilePath = decodeURIComponent(atob(encodedPath));
+        filePathText.textContent = `当前文件: ${mdFilePath}`;
+        
+        // 设置 GitHub 编辑链接 (假设仓库主分支为 main)
+        // 请根据实际情况修改 username/repo
+        editBtn.href = `https://github.com/starfxll/starfxll.github.io/edit/main/${mdFilePath}`;
+      } catch (e) {
+        contentEl.innerHTML = `<div class="status error">❌ 路径解析失败: 非法的文件参数</div>`;
+        console.error(e);
+        return;
+      }
+
+      // 3. 加载 Markdown 内容
+      try {
+        // 使用绝对路径或相对于根目录的路径 fetch
+        // 注意：GitHub Pages 中，如果 BASE_PATH 不是根目录，可能需要拼接前缀
+        const response = await fetch(`/${mdFilePath}`, { cache: "no-store" });
+        
+        if (!response.ok) {
+          throw new Error(`HTTP ${response.status}: ${response.statusText}`);
+        }
+
+        const markdownText = await response.text();
+        contentEl.innerHTML = marked.parse(markdownText);
+      } catch (error) {
+        contentEl.innerHTML = `
+          <div class="status error">
+            ❌ 文件加载失败<br>
+            路径: ${mdFilePath}<br>
+            错误: ${error.message}<br><br>
+            请确认文件已上传至 GitHub 仓库对应位置。
+          </div>
+        `;
+      }
     }
+
+    main();
   </script>
 </body>
 </html>
