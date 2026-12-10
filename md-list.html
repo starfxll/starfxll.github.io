@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="zh-CN">
 <head>
@@ -57,19 +58,40 @@
       margin-bottom: 24px;
     }
 
+    .toolbar {
+      display: flex;
+      gap: 12px;
+      align-items: center;
+      margin-bottom: 22px;
+      flex-wrap: wrap;
+    }
+
+    /* 修复搜索框溢出：min-width:0 允许收缩，width:100% 占满剩余空间 */
     .search-box {
+      flex: 1;
+      min-width: 0;
       width: 100%;
       padding: 13px 16px;
       border: 1px solid #d1d5db;
       border-radius: 12px;
       font-size: 16px;
       outline: none;
-      margin-bottom: 22px;
     }
 
     .search-box:focus {
       border-color: #667eea;
       box-shadow: 0 0 0 3px rgba(102,126,234,0.15);
+    }
+
+    .page-size {
+      padding: 13px 12px;
+      border: 1px solid #d1d5db;
+      border-radius: 12px;
+      font-size: 15px;
+      background: #fff;
+      color: #333;
+      outline: none;
+      white-space: nowrap;
     }
 
     .file-card {
@@ -112,6 +134,52 @@
       color: #dc2626;
     }
 
+    .pagination {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      margin-top: 26px;
+      flex-wrap: wrap;
+    }
+
+    .page-btn {
+      min-width: 40px;
+      height: 38px;
+      padding: 0 12px;
+      border: 1px solid #d1d5db;
+      border-radius: 10px;
+      background: #fff;
+      color: #333;
+      font-size: 14px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .page-btn:hover:not(:disabled) {
+      border-color: #667eea;
+      color: #667eea;
+    }
+
+    .page-btn.active {
+      background: #667eea;
+      border-color: #667eea;
+      color: #fff;
+    }
+
+    .page-btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .page-info {
+      width: 100%;
+      text-align: center;
+      margin-top: 10px;
+      color: #6b7280;
+      font-size: 13px;
+    }
+
     @media (max-width: 600px) {
       .container {
         padding: 28px 18px;
@@ -119,6 +187,25 @@
 
       .file-card {
         padding: 15px 14px;
+      }
+
+      /* 手机端工具栏垂直排列，防止挤压 */
+      .toolbar {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 10px;
+      }
+
+      .search-box,
+      .page-size {
+        width: 100%;
+        min-width: 0;
+      }
+
+      .page-btn {
+        min-width: 36px;
+        height: 36px;
+        font-size: 13px;
       }
     }
   </style>
@@ -132,27 +219,41 @@
     <h1>📚 Markdown 笔记</h1>
     <p class="desc">列表由 GitHub Actions 自动扫描 notes 文件夹生成。</p>
 
-    <input
-      id="searchInput"
-      class="search-box"
-      type="search"
-      placeholder="搜索笔记标题或路径..."
-    >
+    <div class="toolbar">
+      <input
+        id="searchInput"
+        class="search-box"
+        type="search"
+        placeholder="搜索笔记标题或路径..."
+      >
+      <select id="pageSizeSelect" class="page-size">
+        <option value="8">每页 8 篇</option>
+        <option value="12" selected>每页 12 篇</option>
+        <option value="20">每页 20 篇</option>
+        <option value="50">每页 50 篇</option>
+      </select>
+    </div>
 
     <div id="fileList">
       <div class="status">正在加载笔记列表...</div>
     </div>
+
+    <div id="pagination" class="pagination"></div>
   </main>
 
   <script>
     const fileList = document.getElementById("fileList");
     const searchInput = document.getElementById("searchInput");
+    const pageSizeSelect = document.getElementById("pageSizeSelect");
+    const pagination = document.getElementById("pagination");
 
     let allFiles = [];
+    let filteredFiles = [];
+    let currentPage = 1;
+    let pageSize = Number(pageSizeSelect.value);
 
     function formatDate(isoString) {
       if (!isoString) return "未知时间";
-
       try {
         return new Date(isoString).toLocaleString("zh-CN", {
           year: "numeric",
@@ -166,24 +267,159 @@
       }
     }
 
-    function renderFiles(files) {
-      if (!files.length) {
+    function escapeHtml(text) {
+      const div = document.createElement("div");
+      div.textContent = text || "";
+      return div.innerHTML;
+    }
+
+    function getTotalPages() {
+      return Math.max(1, Math.ceil(filteredFiles.length / pageSize));
+    }
+
+    function renderFiles() {
+      const totalPages = getTotalPages();
+
+      // 边界检查：如果当前页超出总页数，重置到最后一页
+      if (currentPage > totalPages) {
+        currentPage = totalPages;
+      }
+      if (currentPage < 1) {
+        currentPage = 1;
+      }
+
+      const startIndex = (currentPage - 1) * pageSize;
+      const endIndex = startIndex + pageSize;
+      const pageFiles = filteredFiles.slice(startIndex, endIndex);
+
+      if (!pageFiles.length) {
         fileList.innerHTML = `<div class="status">没有找到匹配的 Markdown 文件。</div>`;
+        pagination.innerHTML = "";
         return;
       }
 
-      fileList.innerHTML = files.map(file => {
+      // 核心：保持原有的 encodeURIComponent 编码，确保 reader.html 能识别
+      fileList.innerHTML = pageFiles.map(file => {
         const encodedPath = encodeURIComponent(file.path);
 
         return `
           <a class="file-card" href="/reader.html?file=${encodedPath}">
-            <div class="file-title">📄 ${file.title}</div>
+            <div class="file-title">📄 ${escapeHtml(file.title)}</div>
             <div class="file-meta">
-              ${file.path} · 更新时间：${formatDate(file.updatedAt)}
+              ${escapeHtml(file.path)} · 更新时间：${formatDate(file.updatedAt)}
             </div>
           </a>
         `;
       }).join("");
+
+      renderPagination();
+    }
+
+    function createPageButton(label, page, options = {}) {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = "page-btn";
+      button.textContent = label;
+      button.disabled = Boolean(options.disabled);
+
+      if (options.active) {
+        button.classList.add("active");
+      }
+
+      if (!options.disabled && page) {
+        button.addEventListener("click", () => {
+          currentPage = page;
+          renderFiles();
+          // 翻页后平滑滚动到顶部
+          window.scrollTo({ top: 0, behavior: "smooth" });
+        });
+      }
+
+      return button;
+    }
+
+    function renderPagination() {
+      const totalPages = getTotalPages();
+
+      if (filteredFiles.length === 0) {
+        pagination.innerHTML = "";
+        return;
+      }
+
+      pagination.innerHTML = "";
+
+      // 上一页按钮
+      pagination.appendChild(createPageButton("上一页", currentPage - 1, {
+        disabled: currentPage === 1
+      }));
+
+      // 智能页码显示逻辑
+      const maxVisiblePages = 5;
+      let startPage = Math.max(1, currentPage - 2);
+      let endPage = Math.min(totalPages, startPage + maxVisiblePages - 1);
+
+      // 调整起始页，确保始终显示 maxVisiblePages 个页码（除非总数不足）
+      if (endPage - startPage < maxVisiblePages - 1) {
+        startPage = Math.max(1, endPage - maxVisiblePages + 1);
+      }
+
+      // 显示第一页
+      if (startPage > 1) {
+        pagination.appendChild(createPageButton("1", 1));
+        if (startPage > 2) {
+          const dots = document.createElement("span");
+          dots.className = "page-btn";
+          dots.textContent = "...";
+          dots.style.border = "none";
+          dots.style.cursor = "default";
+          pagination.appendChild(dots);
+        }
+      }
+
+      // 显示中间页码
+      for (let page = startPage; page <= endPage; page++) {
+        pagination.appendChild(createPageButton(String(page), page, {
+          active: page === currentPage
+        }));
+      }
+
+      // 显示最后一页
+      if (endPage < totalPages) {
+        if (endPage < totalPages - 1) {
+          const dots = document.createElement("span");
+          dots.className = "page-btn";
+          dots.textContent = "...";
+          dots.style.border = "none";
+          dots.style.cursor = "default";
+          pagination.appendChild(dots);
+        }
+        pagination.appendChild(createPageButton(String(totalPages), totalPages));
+      }
+
+      // 下一页按钮
+      pagination.appendChild(createPageButton("下一页", currentPage + 1, {
+        disabled: currentPage === totalPages
+      }));
+
+      // 页码信息
+      const pageInfo = document.createElement("div");
+      pageInfo.className = "page-info";
+      pageInfo.textContent = `第 ${currentPage} / ${totalPages} 页，共 ${filteredFiles.length} 篇笔记`;
+      pagination.appendChild(pageInfo);
+    }
+
+    function applySearch() {
+      const keyword = searchInput.value.trim().toLowerCase();
+
+      filteredFiles = allFiles.filter(file => {
+        const title = (file.title || "").toLowerCase();
+        const path = (file.path || "").toLowerCase();
+        return title.includes(keyword) || path.includes(keyword);
+      });
+
+      // 搜索时重置到第一页
+      currentPage = 1;
+      renderFiles();
     }
 
     async function loadIndex() {
@@ -198,35 +434,38 @@
 
         const data = await response.json();
         allFiles = Array.isArray(data.files) ? data.files : [];
+        filteredFiles = allFiles;
 
         if (!allFiles.length) {
           fileList.innerHTML = `<div class="status">notes 文件夹里暂时没有 Markdown 文件。</div>`;
+          pagination.innerHTML = "";
           return;
         }
 
-        renderFiles(allFiles);
+        currentPage = 1;
+        renderFiles();
       } catch (error) {
         fileList.innerHTML = `
           <div class="status error">
-            ❌ md-index.json 加载失败：${error.message}<br>
+            ❌ md-index.json 加载失败：${escapeHtml(error.message)}<br>
             请确认 GitHub Actions 已经成功运行，并生成了 md-index.json 文件。
           </div>
         `;
+        pagination.innerHTML = "";
       }
     }
 
-    searchInput.addEventListener("input", () => {
-      const keyword = searchInput.value.trim().toLowerCase();
+    // 监听搜索输入
+    searchInput.addEventListener("input", applySearch);
 
-      const filtered = allFiles.filter(file => {
-        const title = (file.title || "").toLowerCase();
-        const path = (file.path || "").toLowerCase();
-        return title.includes(keyword) || path.includes(keyword);
-      });
-
-      renderFiles(filtered);
+    // 监听每页条数变化
+    pageSizeSelect.addEventListener("change", () => {
+      pageSize = Number(pageSizeSelect.value);
+      currentPage = 1;
+      renderFiles();
     });
 
+    // 初始化加载
     loadIndex();
   </script>
 </body>
